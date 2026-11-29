@@ -24,7 +24,7 @@ module Wants
       @owner.with_lock do
         status = @owner.user_status.reload
 
-        if status.want_registered_today?
+        if !status.want_registration_available?
           error = :already_registered
         elsif guest_direct? && !@owner.direct_registration_available?
           error = :guest_limit

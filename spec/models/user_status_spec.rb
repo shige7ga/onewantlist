@@ -441,4 +441,44 @@ RSpec.describe UserStatus, type: :model do
       end
     end
   end
+
+  describe "検証用ユーザーの利用制限" do
+    let(:tester) { create(:user, :tester) }
+    let(:user_status) do
+      create(:user_status, owner: tester)
+    end
+
+    it "登録済みでも再登録できる" do
+      user_status.update!(
+        last_want_registration_date: Date.current
+      )
+
+      expect(user_status.want_registered_today?).to be true
+
+      expect(
+        user_status.want_registration_available?
+      ).to be true
+    end
+
+    it "10回ガチャを引いても再度利用できる" do
+      user_status.update!(
+        random_gacha_date: Date.current,
+        random_gacha_count: 10
+      )
+
+      expect(user_status.random_gacha_available?).to be true
+    end
+
+    it "登録済みかつ10回ガチャ利用済みでもガチャを利用できる" do
+      user_status.update!(
+        last_want_registration_date: Date.current,
+        random_gacha_date: Date.current,
+        random_gacha_count: 10
+      )
+
+      expect(
+        user_status.daily_gacha_draw_available?
+      ).to be true
+    end
+  end
 end

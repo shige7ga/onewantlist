@@ -51,7 +51,7 @@ module Gacha
 
     def unavailable_reason(status)
       return :guest_limit if guest? && @owner.gacha_usage_limited?
-      return :already_registered if status.want_registered_today?
+      return :already_registered unless status.want_registration_available?
       return :daily_limit unless status.random_gacha_available?
 
       nil

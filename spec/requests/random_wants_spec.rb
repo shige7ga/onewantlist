@@ -157,4 +157,32 @@ RSpec.describe "RandomWants", type: :request do
       end
     end
   end
+
+  context "検証用ユーザーの場合" do
+    let(:user) { create(:user, :tester) }
+
+    before do
+      sign_in user
+
+      user_status.update!(
+        last_want_registration_date: Date.current
+      )
+    end
+
+    it "本日登録済みでもガチャを引ける" do
+      post draw_random_want_path
+
+      expect(response).to redirect_to(random_want_path)
+
+      expect(user_status.reload.random_gacha_count).to eq(1)
+    end
+
+    it "本日登録済みでもガチャ結果画面を表示できる" do
+      post draw_random_want_path
+
+      get random_want_path
+
+      expect(response).to have_http_status(:ok)
+    end
+  end
 end

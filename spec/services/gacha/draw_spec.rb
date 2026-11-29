@@ -89,5 +89,44 @@ RSpec.describe Gacha::Draw do
       expect(result.random_want).to be_nil
       expect(user_status.reload.random_gacha_count).to eq(0)
     end
+
+    context "検証用ユーザーの場合" do
+      let(:owner) { create(:user, :tester) }
+
+      it "11回目のガチャを引ける" do
+        user_status.update!(
+          random_gacha_date: Date.current,
+          random_gacha_count: 10
+        )
+
+        expect(result.success?).to be true
+
+        expect(
+          user_status.reload.random_gacha_count
+        ).to eq(11)
+      end
+
+      it "本日登録済みでもガチャを引ける" do
+        user_status.update!(
+          last_want_registration_date: Date.current
+        )
+
+        expect(result.success?).to be true
+      end
+
+      it "11回目には追加の経験値を付与しない" do
+        user_status.update!(
+          random_gacha_date: Date.current,
+          random_gacha_count: 10,
+          last_action_date: Date.current
+        )
+
+        before_experience = user_status.experience
+
+        expect(result.success?).to be true
+        expect(result.events).to eq([])
+        expect(user_status.reload.experience).to eq(before_experience)
+      end
+    end
   end
 end

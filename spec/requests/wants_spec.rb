@@ -374,4 +374,22 @@ RSpec.describe "Wants", type: :request do
       end
     end
   end
+
+  context "検証用ユーザーの場合" do
+    let(:user) { create(:user, :tester) }
+
+    before do
+      sign_in user
+
+      user_status.update!(
+        last_want_registration_date: Date.current
+      )
+    end
+
+    it "本日登録済みでも新規登録画面を表示できる" do
+      get new_want_path
+
+      expect(response).to have_http_status(:ok)
+    end
+  end
 end

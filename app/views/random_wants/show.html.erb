@@ -67,7 +67,11 @@
         </span>
 
         <span class="text-[10px] font-normal">
-          （残り<%= @user_status.remaining_random_gacha_count %>/<%= UserStatus::RANDOM_GACHA_LIMIT %>回）
+          <% if @user_status.owner.usage_limits_enabled? %>
+            （残り<%= @user_status.remaining_random_gacha_count %>/<%= UserStatus::RANDOM_GACHA_LIMIT %>回）
+          <% else %>
+            （制限なし）
+          <% end %>
         </span>
 
       <% end %>
