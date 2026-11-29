@@ -153,6 +153,31 @@ jobs:
           "${{ steps.setup-chrome.outputs.chrome-path }}" --version
           "${{ steps.setup-chrome.outputs.chromedriver-path }}" --version
 
+      - name: Debug Chrome startup
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+        run: |
+          echo "=== OS information ==="
+          cat /etc/os-release
+          whoami
+
+          echo "=== AppArmor settings ==="
+          sysctl kernel.apparmor_restrict_unprivileged_userns || true
+
+          echo "=== Test 1: Normal startup ==="
+          if timeout 30s "$CHROME_BIN" --headless --dump-dom about:blank; then
+            echo "Normal startup: SUCCESS"
+          else
+            echo "Normal startup: FAILED"
+          fi
+
+          echo "=== Test 2: Startup without sandbox ==="
+          if timeout 30s "$CHROME_BIN" --headless --no-sandbox --dump-dom about:blank; then
+            echo "No-sandbox startup: SUCCESS"
+          else
+            echo "No-sandbox startup: FAILED"
+          fi
+
       - name: Enable Corepack
         run: corepack enable
 
