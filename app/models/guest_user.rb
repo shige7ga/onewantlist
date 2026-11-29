@@ -16,6 +16,11 @@ class GuestUser < ApplicationRecord
     direct_registration_count < DIRECT_REGISTRATION_LIMIT
   end
 
+  # ゲストユーザーには常に利用制限を適用する
+  def usage_limits_enabled?
+    true
+  end
+
   # ガチャ体験が利用制限に達しているか
   def gacha_usage_limited?
     return false if gacha_usage_available?

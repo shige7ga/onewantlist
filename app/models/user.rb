@@ -14,6 +14,11 @@ class User < ApplicationRecord
     admin: 2
   }
 
+  # 利用制限を適用するか?
+  def usage_limits_enabled?
+    !tester?
+  end
+
   # nameの空白を削除する or 空白文字等の場合にnilを返す
   normalizes :name, with: ->(name) { name.strip.presence }
   validates :name, length: { maximum: 40 }, allow_nil: true

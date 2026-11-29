@@ -54,11 +54,13 @@ class UserStatus < ApplicationRecord
   ACTION_STREAK_BONUS_EXP = 10
 
   def random_gacha_available?
+    return true unless owner.usage_limits_enabled?
+
     random_gacha_date != Date.current || random_gacha_count < RANDOM_GACHA_LIMIT
   end
 
   def daily_gacha_draw_available?
-    !want_registered_today? && random_gacha_available?
+    want_registration_available? && random_gacha_available?
   end
 
   def reset_action_streak_if_expired!
@@ -125,9 +127,16 @@ class UserStatus < ApplicationRecord
     ).call
   end
 
-  # 本日やりたいことを登録できるか
+  # 本日やりたいことを登録済みか
   def want_registered_today?
     last_want_registration_date == Date.current
+  end
+
+  # 本日やりたいことを登録できるか
+  def want_registration_available?
+    return true unless owner.usage_limits_enabled?
+
+    !want_registered_today?
   end
 
   # 本日のガチャ残り抽選回数

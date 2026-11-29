@@ -18,8 +18,8 @@ class ApplicationController < ActionController::Base
     user_signed_in? ? mypage_path : guest_user_path
   end
 
-  def redirect_if_want_registered_today
-    return unless current_owner_status.want_registered_today?
+  def redirect_if_want_registration_unavailable
+    return if current_owner_status.want_registration_available?
     redirect_to owner_home_path, alert: "今日は既にやりたいことを登録完了しています"
   end
 
