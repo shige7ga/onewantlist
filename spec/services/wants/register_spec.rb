@@ -143,5 +143,43 @@ RSpec.describe Wants::Register do
           .to eq(GuestUser::DIRECT_REGISTRATION_LIMIT)
       end
     end
+
+    context "検証用ユーザーの場合" do
+      let(:owner) { create(:user, :tester) }
+
+      it "同じ日に複数件登録できる" do
+        results = []
+
+        expect {
+          2.times do
+            results << described_class.new(
+              owner: owner,
+              attributes: { content: "映画を見る" },
+              source: :direct
+            ).call
+          end
+        }.to change(Want, :count).by(2)
+
+        expect(results).to all(be_success)
+      end
+
+      it "登録回数が増えても経験値を重複付与しない" do
+        service = -> {
+          described_class.new(
+            owner: owner,
+            attributes: { content: "映画を見る" },
+            source: :direct
+          ).call
+        }
+
+        service.call
+        first_experience = user_status.reload.experience
+
+        service.call
+
+        expect(user_status.reload.experience).to eq(first_experience)
+        expect(user_status.action_count).to eq(1)
+      end
+    end
   end
 end
