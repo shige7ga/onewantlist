@@ -18,7 +18,7 @@ module Admin
       unless ALLOW_ROLES.include?(role)
         redirect_to admin_users_path,
                     alert: "選択できない権限です",
-                    stauts: :see_other
+                    status: :see_other
         return
       end
 
