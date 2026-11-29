@@ -19,6 +19,10 @@ Rails.application.routes.draw do
 
   namespace :admin do
     root "dashboards#show"
+
+    resources :users, only: :index do
+      patch :update_role, on: :member
+    end
   end
 
   get "mypage", to: "users#show", as: :mypage
