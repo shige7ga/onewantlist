@@ -140,6 +140,19 @@ jobs:
         with:
           node-version-file: ".node-version"
 
+      # Chrome 158とCapybaraの互換性問題への暫定対応
+      - name: Set up Chrome
+        id: setup-chrome
+        uses: browser-actions/setup-chrome@v2
+        with:
+          chrome-version: '157'
+          install-chromedriver: true
+
+      - name: Check Chrome version
+        run: |
+          "${{ steps.setup-chrome.outputs.chrome-path }}" --version
+          "${{ steps.setup-chrome.outputs.chromedriver-path }}" --version
+
       - name: Enable Corepack
         run: corepack enable
 
@@ -164,6 +177,8 @@ jobs:
           RAILS_ENV: test
           POSTGRES_PASSWORD: postgres
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+          SE_CHROMEDRIVER: ${{ steps.setup-chrome.outputs.chromedriver-path }}
         run: bundle exec rspec spec/system
 
       - name: Keep screenshots from failed system specs

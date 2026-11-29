@@ -48,7 +48,10 @@ RSpec.configure do |config|
   # System Spec導入時の設定
   config.before(:each, type: :system) do
     if ENV["CI"]
-      driven_by :selenium_chrome_headless
+      driven_by :selenium, using: :headless_chrome do |options|
+        options.binary = ENV["CHROME_BIN"] if ENV["CHROME_BIN"].present?
+        options.add_argument("--no-sandbox")
+      end
     else
       driven_by :remote_chrome
     end
