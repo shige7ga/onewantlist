@@ -1,0 +1,84 @@
+<% content_for :title, "ユーザー管理" %>
+
+<div class="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+
+  <%# フラッシュメッセージ %>
+  <%= render "shared/flash", flash: flash %>
+
+  <%# タイトル %>
+  <div class="mb-6">
+    <h1 class="page-title">ユーザー管理</h1>
+
+    <p class="mt-2 text-sm text-sub-text">
+      ユーザーの情報確認と権限変更を行います。
+    </p>
+  </div>
+
+  <%# ユーザー一覧 %>
+  <div class="space-y-4">
+
+    <% @users.each do |user| %>
+      <div class="app-card p-5">
+
+        <div class="flex flex-wrap items-center justify-between gap-4">
+
+          <%# ユーザー情報 %>
+          <div class="min-w-0">
+            <p class="font-bold">
+              <%= user.name.presence || "名前未設定" %>
+            </p>
+
+            <p class="text-sm text-sub-text break-all">
+              <%= user.email %>
+            </p>
+          </div>
+
+          <%# 権限の表示・変更 %>
+          <% if user.admin? %>
+
+            <span class="badge badge-outline">
+              管理者（変更不可）
+            </span>
+
+          <% else %>
+
+            <%= form_with url: update_role_admin_user_path(user),
+              scope: :user,
+              method: :patch,
+              class: "flex flex-nowrap items-center gap-2" do |form| %>
+
+              <%= form.label :role, "権限",
+                            for: "user_#{user.id}_role",
+                            class: "sr-only" %>
+
+              <%= form.select :role,
+                    [
+                      ["一般ユーザー", "general"],
+                      ["検証用ユーザー", "tester"]
+                    ],
+                    { selected: user.role },
+                    {
+                      id: "user_#{user.id}_role",
+                      class: "select select-bordered select-sm w-44 shrink-0"
+                    } %>
+
+              <%= form.submit "変更",
+                              class: "btn btn-sm btn-neutral shrink-0" %>
+
+            <% end %>
+
+          <% end %>
+
+        </div>
+      </div>
+    <% end %>
+
+  </div>
+
+  <%# 戻るリンク %>
+  <div class="mt-6">
+    <%= link_to "ダッシュボードに戻る",
+                admin_root_path,
+                class: "simple-btn" %>
+  </div>
+</div>

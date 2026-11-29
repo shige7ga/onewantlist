@@ -49,8 +49,14 @@
     </h2>
 
     <p class="mt-2 text-sm text-sub-text">
-      ユーザー一覧や権限変更機能を追加予定です。
+      ユーザー情報の確認や権限の変更ができます。
     </p>
+
+    <div class="mt-4">
+      <%= link_to "ユーザー一覧を見る",
+                  admin_users_path,
+                  class: "simple-btn" %>
+    </div>
   </div>
 
   <%# マイページへ戻る %>
