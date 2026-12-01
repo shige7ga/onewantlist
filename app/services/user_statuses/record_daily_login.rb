@@ -1,7 +1,8 @@
 module UserStatuses
   class RecordDailyLogin
-    def initialize(user_status:)
+    def initialize(user_status:, login_success: false)
       @user_status = user_status
+      @login_success = login_success
     end
 
     def call
@@ -9,7 +10,14 @@ module UserStatuses
         today = Date.current
 
         if @user_status.last_login_date == today
-          []
+          if @login_success && @user_status.owner.tester?
+            Experience::Grant.new(
+              user_status: @user_status,
+              exp_events: [daily_login_exp_event]
+            ).call
+          else
+            []
+          end
         else
           new_streak = @user_status.last_login_date == today - 1 ? @user_status.login_streak + 1 : 1
 
@@ -33,14 +41,16 @@ module UserStatuses
 
     private
 
+    def daily_login_exp_event
+      {
+        type: "exp_up",
+        source: "daily_login",
+        exp: UserStatus::DAILY_LOGIN_EXP
+      }
+    end
+
     def login_exp_events
-      events = [
-        {
-          type: "exp_up",
-          source: "daily_login",
-          exp: UserStatus::DAILY_LOGIN_EXP
-        }
-      ]
+      events = [daily_login_exp_event]
 
       if (@user_status.login_count % UserStatus::LOGIN_COUNT_BONUS_INTERVAL).zero?
         events << {

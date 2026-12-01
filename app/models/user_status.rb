@@ -82,9 +82,10 @@ class UserStatus < ApplicationRecord
   end
 
   # ログイン時のステータス更新
-  def record_daily_login!
+  def record_daily_login!(login_success: false)
     UserStatuses::RecordDailyLogin.new(
-      user_status: self
+      user_status: self,
+      login_success: login_success
     ).call
   end
 
