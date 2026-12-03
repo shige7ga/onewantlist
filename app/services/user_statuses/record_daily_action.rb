@@ -10,7 +10,8 @@ module UserStatuses
         today = Date.current
 
         if @want_registration &&
-           @user_status.last_want_registration_date == today
+           @user_status.last_want_registration_date == today &&
+           !tester_registration?
           []
         else
           record_action!(today)
@@ -23,11 +24,15 @@ module UserStatuses
     def record_action!(today)
       # 本日のアクションEXPが付与済みの場合
       if @user_status.last_action_date == today
-        if @want_registration
+        if @want_registration &&
+          @user_status.last_want_registration_date != today
           @user_status.update!(
             last_want_registration_date: today
           )
         end
+
+        # testerの登録時だけ基本EXPを追加付与
+        return grant_tester_registration_exp! if tester_registration?
 
         return []
       end
@@ -60,13 +65,7 @@ module UserStatuses
     end
 
     def action_exp_events
-      events = [
-        {
-          type: "exp_up",
-          source: "daily_action",
-          exp: UserStatus::DAILY_ACTION_EXP
-        }
-      ]
+      events = [daily_action_exp_event]
 
       if (@user_status.action_count % UserStatus::ACTION_COUNT_BONUS_INTERVAL).zero?
         events << {
@@ -85,6 +84,27 @@ module UserStatuses
       end
 
       events
+    end
+
+    def tester_registration?
+      @want_registration &&
+        @user_status.owner.is_a?(User) &&
+        @user_status.owner.tester?
+    end
+
+    def grant_tester_registration_exp!
+      Experience::Grant.new(
+        user_status: @user_status,
+        exp_events: [daily_action_exp_event]
+      ).call
+    end
+
+    def daily_action_exp_event
+      {
+        type: "exp_up",
+        source: "daily_action",
+        exp: UserStatus::DAILY_ACTION_EXP
+      }
     end
   end
 end
