@@ -277,17 +277,32 @@ RSpec.describe UserStatus, type: :model do
     let(:user_status) { create(:user_status) }
     let(:events) { [ { type: "exp_up", exp: 10 } ] }
 
-    it "日次ログイン処理をRecordDailyLoginに委譲する" do
+    it "通常アクセス時はlogin_success: falseで委譲する" do
       service = instance_double(
         UserStatuses::RecordDailyLogin,
         call: events
       )
 
       expect(UserStatuses::RecordDailyLogin).to receive(:new)
-        .with(user_status: user_status)
+        .with(user_status: user_status, login_success: false)
         .and_return(service)
 
       expect(user_status.record_daily_login!).to eq(events)
+    end
+
+    it "ログイン成功時はlogin_success: trueで委譲する" do
+      service = instance_double(
+        UserStatuses::RecordDailyLogin,
+        call: events
+      )
+
+      expect(UserStatuses::RecordDailyLogin).to receive(:new)
+        .with(user_status: user_status, login_success: true)
+        .and_return(service)
+
+      expect(
+        user_status.record_daily_login!(login_success: true)
+      ).to eq(events)
     end
 
     it "やりたいこと登録をRecordDailyActionに委譲する" do
@@ -310,7 +325,7 @@ RSpec.describe UserStatus, type: :model do
       )
 
       expect(UserStatuses::RecordDailyAction).to receive(:new)
-        .with(user_status: user_status)
+        .with(user_status: user_status, gacha_milestone: true)
         .and_return(service)
 
       expect(user_status.record_random_wants_limit!).to eq(events)

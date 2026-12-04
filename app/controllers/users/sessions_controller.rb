@@ -9,9 +9,15 @@ class Users::SessionsController < Devise::SessionsController
   # end
 
   # POST /resource/sign_in
-  # def create
-  #   super
-  # end
+  def create
+    super do |resource|
+      next unless resource.tester?
+
+      add_status_events(
+        resource.user_status.record_daily_login!(login_success: true)
+      )
+    end
+  end
 
   # DELETE /resource/sign_out
   # def destroy

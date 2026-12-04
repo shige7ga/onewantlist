@@ -163,8 +163,8 @@ RSpec.describe Wants::Register do
         expect(results).to all(be_success)
       end
 
-      it "登録回数が増えても経験値を重複付与しない" do
-        service = -> {
+      it "同日に複数回登録すると毎回EXPを付与する" do
+        register = -> {
           described_class.new(
             owner: owner,
             attributes: { content: "映画を見る" },
@@ -172,13 +172,39 @@ RSpec.describe Wants::Register do
           ).call
         }
 
-        service.call
-        first_experience = user_status.reload.experience
+        results = 2.times.map { register.call }
 
-        service.call
+        expect(results).to all(be_success)
 
-        expect(user_status.reload.experience).to eq(first_experience)
-        expect(user_status.action_count).to eq(1)
+        expect(user_status.reload).to have_attributes(
+          experience: 20,
+          action_count: 1,
+          last_want_registration_date: Date.current
+        )
+
+        expect(results.last.events).to include(
+          hash_including(
+            type: "exp_up",
+            source: "daily_action",
+            exp: UserStatus::DAILY_ACTION_EXP
+          )
+        )
+      end
+
+      it "登録に失敗した場合はEXPを付与しない" do
+        invalid_result = nil
+
+        expect {
+          invalid_result = described_class.new(
+            owner: owner,
+            attributes: { content: "" },
+            source: :direct
+          ).call
+        }.not_to change {
+          user_status.reload.experience
+        }
+
+        expect(invalid_result.error).to eq(:invalid_want)
       end
     end
   end

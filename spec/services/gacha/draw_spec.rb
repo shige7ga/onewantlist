@@ -127,6 +127,84 @@ RSpec.describe Gacha::Draw do
         expect(result.events).to eq([])
         expect(user_status.reload.experience).to eq(before_experience)
       end
+
+      it "10回ごとにEXPを獲得し、それ以外では増えない" do
+        draw = described_class.new(owner: owner)
+        events_by_count = {}
+
+        30.times do |i|
+          draw_result = draw.call
+
+          expect(draw_result.success?).to be true
+          events_by_count[i + 1] = draw_result.events
+        end
+
+        expect(user_status.reload).to have_attributes(
+          random_gacha_count: 30,
+          experience: 30,
+          action_count: 1
+        )
+
+        # 10・20・30回目にはEXPイベントが発生する
+        [ 10, 20, 30 ].each do |count|
+          expect(events_by_count[count]).to include(
+            hash_including(
+              type: "exp_up",
+              source: "daily_action",
+              exp: 10
+            )
+          )
+        end
+
+        # それ以外の回数ではEXPイベントが発生しない
+        [ 1, 9, 11, 19, 21, 29 ].each do |count|
+          expect(events_by_count[count]).to eq([])
+        end
+      end
+
+      it "本日アクション済みでも20回目のガチャでEXPを獲得する" do
+        user_status.update!(
+          random_gacha_date: Date.current,
+          random_gacha_count: 19,
+          last_action_date: Date.current,
+          last_want_registration_date: Date.current,
+          action_count: 1,
+          action_streak: 1,
+          longest_action_streak: 1
+        )
+
+        expect {
+          result
+        }.to change {
+          user_status.reload.experience
+        }.by(10)
+
+        expect(user_status.random_gacha_count).to eq(20)
+        expect(user_status.action_count).to eq(1)
+      end
+
+      it "10回目のガチャでレベルアップイベントを返す" do
+        user_status.update!(
+          random_gacha_date: Date.current,
+          random_gacha_count: 9,
+          last_action_date: Date.yesterday
+        )
+
+        expect(result.events).to include(
+          hash_including(
+            type: "exp_up",
+            source: "daily_action",
+            exp: 10
+          ),
+          hash_including(
+            type: "lv_up",
+            source: "daily_action",
+            level: 2
+          )
+        )
+
+        expect(user_status.reload.level).to eq(2)
+      end
     end
   end
 end
