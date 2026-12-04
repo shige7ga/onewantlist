@@ -194,5 +194,126 @@ RSpec.describe UserStatuses::RecordDailyLogin do
         experience: 0
       )
     end
+
+    context "検証用ユーザーの場合" do
+      let(:tester) do
+        create(:user, :tester)
+      end
+
+      let(:user_status) do
+        create(:user_status, owner: tester)
+      end
+
+      let(:login_service) do
+        described_class.new(
+          user_status: user_status,
+          login_success: true
+        )
+      end
+
+      it "同日の再ログインで毎回10EXPを付与する" do
+        first_events = login_service.call
+        second_events = login_service.call
+
+        expect(user_status.reload.experience).to eq(20)
+
+        expect(first_events).to include(
+          hash_including(
+            type: "exp_up",
+            source: "daily_login",
+            exp: 10
+          )
+        )
+
+        expect(second_events).to include(
+          hash_including(
+            type: "exp_up",
+            source: "daily_login",
+            exp: 10
+          )
+        )
+      end
+
+      it "再ログインしてもログイン日数は増えない" do
+        3.times { login_service.call }
+
+        expect(user_status.reload).to have_attributes(
+          login_count: 1,
+          login_streak: 1,
+          experience: 30
+        )
+      end
+
+      it "同日の通常アクセスではEXPを付与しない" do
+        events = described_class.new(
+          user_status: user_status
+        ).call
+
+        expect(events).to eq([])
+        expect(user_status.reload.experience).to eq(0)
+      end
+
+      it "翌日アクセスでは従来どおり日数とEXPを更新する" do
+        user_status.update!(
+          last_login_date: Date.yesterday
+        )
+
+        events = described_class.new(
+          user_status: user_status
+        ).call
+
+        expect(user_status.reload).to have_attributes(
+          login_count: 2,
+          login_streak: 2,
+          experience: 10
+        )
+
+        expect(events).to include(
+          hash_including(source: "daily_login", exp: 10)
+        )
+      end
+
+      it "同日の再ログインでは日数ボーナスを重複付与しない" do
+        user_status.update!(
+          last_login_date: Date.yesterday,
+          login_count: 9,
+          login_streak: 9,
+          longest_login_streak: 9
+        )
+
+        first_events = login_service.call
+        second_events = login_service.call
+
+        expect(first_events).to include(
+          hash_including(source: "login_count", exp: 10),
+          hash_including(source: "login_streak", exp: 10)
+        )
+
+        expect(second_events).to include(
+          hash_including(source: "daily_login", exp: 10)
+        )
+
+        expect(second_events.map { |event| event[:source] })
+          .not_to include("login_count", "login_streak")
+
+        expect(user_status.reload).to have_attributes(
+          login_count: 10,
+          login_streak: 10,
+          experience: 40
+        )
+      end
+
+      it "再ログイン時にもレベルアップイベントを返す" do
+        events = login_service.call
+
+        expect(events).to include(
+          hash_including(
+            type: "lv_up",
+            source: "daily_login",
+            level: 2
+          )
+        )
+      end
+    end
   end
 end
