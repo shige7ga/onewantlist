@@ -68,7 +68,7 @@ module UserStatuses
     end
 
     def action_exp_events
-      events = [daily_action_exp_event]
+      events = [ daily_action_exp_event ]
 
       if (@user_status.action_count % UserStatus::ACTION_COUNT_BONUS_INTERVAL).zero?
         events << {
@@ -104,7 +104,7 @@ module UserStatuses
     def grant_tester_repeat_exp!
       Experience::Grant.new(
         user_status: @user_status,
-        exp_events: [daily_action_exp_event]
+        exp_events: [ daily_action_exp_event ]
       ).call
     end
 

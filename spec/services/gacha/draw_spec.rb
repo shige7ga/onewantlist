@@ -146,7 +146,7 @@ RSpec.describe Gacha::Draw do
         )
 
         # 10・20・30回目にはEXPイベントが発生する
-        [10, 20, 30].each do |count|
+        [ 10, 20, 30 ].each do |count|
           expect(events_by_count[count]).to include(
             hash_including(
               type: "exp_up",
@@ -157,7 +157,7 @@ RSpec.describe Gacha::Draw do
         end
 
         # それ以外の回数ではEXPイベントが発生しない
-        [1, 9, 11, 19, 21, 29].each do |count|
+        [ 1, 9, 11, 19, 21, 29 ].each do |count|
           expect(events_by_count[count]).to eq([])
         end
       end

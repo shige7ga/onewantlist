@@ -13,7 +13,7 @@ module UserStatuses
           if @login_success && @user_status.owner.tester?
             Experience::Grant.new(
               user_status: @user_status,
-              exp_events: [daily_login_exp_event]
+              exp_events: [ daily_login_exp_event ]
             ).call
           else
             []
@@ -50,7 +50,7 @@ module UserStatuses
     end
 
     def login_exp_events
-      events = [daily_login_exp_event]
+      events = [ daily_login_exp_event ]
 
       if (@user_status.login_count % UserStatus::LOGIN_COUNT_BONUS_INTERVAL).zero?
         events << {
