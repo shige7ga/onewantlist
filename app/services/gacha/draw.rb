@@ -35,7 +35,7 @@ module Gacha
         start_new_gacha_day!(status)
         status.increment!(:random_gacha_count)
 
-        if status.random_gacha_count == UserStatus::RANDOM_GACHA_LIMIT
+        if (status.random_gacha_count % UserStatus::RANDOM_GACHA_LIMIT).zero?
           events = status.record_random_wants_limit!
         end
       end

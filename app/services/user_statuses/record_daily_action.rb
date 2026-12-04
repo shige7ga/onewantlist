@@ -1,8 +1,9 @@
 module UserStatuses
   class RecordDailyAction
-    def initialize(user_status:, want_registration: false)
+    def initialize(user_status:, want_registration: false, gacha_milestone: false)
       @user_status = user_status
       @want_registration = want_registration
+      @gacha_milestone = gacha_milestone
     end
 
     def call
@@ -31,8 +32,10 @@ module UserStatuses
           )
         end
 
-        # testerの登録時だけ基本EXPを追加付与
-        return grant_tester_registration_exp! if tester_registration?
+        # testerの登録時だけEXPを追加付与
+        if tester_registration? || tester_gacha_milestone?
+          return grant_tester_repeat_exp!
+        end
 
         return []
       end
@@ -92,7 +95,13 @@ module UserStatuses
         @user_status.owner.tester?
     end
 
-    def grant_tester_registration_exp!
+    def tester_gacha_milestone?
+      @gacha_milestone &&
+        @user_status.owner.is_a?(User) &&
+        @user_status.owner.tester?
+    end
+
+    def grant_tester_repeat_exp!
       Experience::Grant.new(
         user_status: @user_status,
         exp_events: [daily_action_exp_event]

@@ -101,6 +101,7 @@ class UserStatus < ApplicationRecord
   def record_random_wants_limit!
     UserStatuses::RecordDailyAction.new(
       user_status: self,
+      gacha_milestone: true
     ).call
   end
 
