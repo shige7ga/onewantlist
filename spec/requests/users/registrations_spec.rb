@@ -286,4 +286,101 @@ RSpec.describe "Users::Registrations", type: :request do
       expect(response).to redirect_to(new_user_registration_path)
     end
   end
+
+  context "検証用ユーザーの場合" do
+    let(:user) { create(:user, :tester) }
+    let!(:user_status) { create(:user_status, owner: user) }
+
+    before do
+      sign_in user
+    end
+
+    describe "GET /users/edit" do
+      it "編集画面へアクセスできない" do
+        get edit_user_registration_path
+
+        expect(response).to have_http_status(:see_other)
+        expect(response).to redirect_to(mypage_path)
+        expect(flash[:alert]).to eq("この操作を行う権限がありません")
+      end
+    end
+
+    describe "PUT /users" do
+      it "ユーザー名を変更できない" do
+        expect {
+          put user_registration_path, params: {
+            user: {
+              name: "new_name",
+              current_password: "password"
+            }
+          }
+        }.not_to change { user.reload.name }
+
+        expect(response).to have_http_status(:see_other)
+        expect(response).to redirect_to(mypage_path)
+      end
+
+      it "メールアドレスを変更できない" do
+        expect {
+          put user_registration_path, params: {
+            user: {
+              email: "changed@example.com",
+              current_password: "password"
+            }
+          }
+        }.not_to change { user.reload.email }
+
+        expect(response).to have_http_status(:see_other)
+        expect(response).to redirect_to(mypage_path)
+      end
+
+      it "パスワードを変更できない" do
+        expect {
+          put user_registration_path, params: {
+            user: {
+              password: "newpassword",
+              password_confirmation: "newpassword",
+              current_password: "password"
+            }
+          }
+        }.not_to change { user.reload.encrypted_password }
+
+        expect(response).to have_http_status(:see_other)
+        expect(response).to redirect_to(mypage_path)
+      end
+    end
+
+    describe "PATCH /users" do
+      it "PATCHリクエストでもユーザー情報を変更できない" do
+        expect {
+          patch user_registration_path, params: {
+            user: {
+              name: "new_name",
+              current_password: "password"
+            }
+          }
+        }.not_to change { user.reload.name }
+
+        expect(response).to have_http_status(:see_other)
+        expect(response).to redirect_to(mypage_path)
+      end
+    end
+
+    describe "DELETE /users" do
+      let!(:want) { create(:want, owner: user) }
+
+      it "アカウントと関連データを削除できない" do
+        expect {
+          delete user_registration_path
+        }.not_to change(User, :count)
+
+        expect(User.exists?(user.id)).to be true
+        expect(UserStatus.exists?(user_status.id)).to be true
+        expect(Want.exists?(want.id)).to be true
+
+        expect(response).to have_http_status(:see_other)
+        expect(response).to redirect_to(mypage_path)
+      end
+    end
+  end
 end
