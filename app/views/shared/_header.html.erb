@@ -95,12 +95,17 @@
 
             <% [
               ["マイページ", mypage_path],
-              ["簡単メモ", memo_path],
               ["マイステータス", status_path],
-              ["ユーザー設定", edit_user_registration_path]
+              ["簡単メモ", memo_path],
             ].each do |label, path| %>
               <li>
                 <%= link_to label, path %>
+              </li>
+            <% end %>
+
+            <% if policy(current_user).edit? %>
+              <li>
+                <%= link_to "ユーザー設定", edit_user_registration_path %>
               </li>
             <% end %>
 

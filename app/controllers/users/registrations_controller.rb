@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Users::RegistrationsController < Devise::RegistrationsController
+  before_action :authorize_account_management, only: %i[edit update destroy]
   before_action :configure_sign_up_params, only: [ :create ]
   before_action :configure_account_update_params, only: [ :update ]
 
@@ -94,5 +95,11 @@ class Users::RegistrationsController < Devise::RegistrationsController
   # アカウント削除後の遷移先を定義
   def after_sign_out_path_for(resource)
     new_user_registration_path
+  end
+
+  private
+
+  def authorize_account_management
+    authorize current_user
   end
 end
