@@ -28,6 +28,17 @@
                             autocomplete: "current-password",
                             class: "input form-field" %>
 
+      <% if devise_mapping.rememberable? %>
+        <div class="flex items-center gap-2">
+          <%= f.check_box :remember_me,
+                          class: "checkbox checkbox-sm" %>
+
+          <%= f.label :remember_me,
+                      "ログイン状態を保持する",
+                      class: "text-sm cursor-pointer" %>
+        </div>
+      <% end %>
+
       <%= f.submit login_btn, class: "form-btn" %>
     <% end %>
 
