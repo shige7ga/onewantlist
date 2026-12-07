@@ -96,7 +96,7 @@ RSpec.describe "Users::Rememberable", type: :request do
       expect(user.reload.remember_created_at).to be_nil
     end
 
-    it "ログアウト前のCookieを使用しても自動認証できない" do
+    it "ログアウト後は以前発行されたCookieで自動認証できない" do
       login_with_remember_me
       token = cookies[cookie_name]
 
@@ -105,7 +105,8 @@ RSpec.describe "Users::Rememberable", type: :request do
       browser = browser_with_remember_cookie(token)
       browser.get mypage_path
 
-      expect(browser.response).to redirect_to(new_user_session_path)
+      expect(browser.response).to have_http_status(:redirect)
+      expect(browser.response.location).to eq(new_user_session_url)
     end
   end
 
