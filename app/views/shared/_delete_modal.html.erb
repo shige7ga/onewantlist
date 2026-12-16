@@ -3,7 +3,7 @@
   onclick="delete_modal.showModal()"
   class="simple-btn simple-btn-danger"
 >
-  <%= t(".btn") %>
+  <%= btn_name %>
 </button>
 
 <dialog id="delete_modal" class="modal">
@@ -24,7 +24,7 @@
       </form>
 
       <%= button_to t(".completed_delete_btn"),
-                    want_path(@want),
+                    path,
                     method: :delete,
                     class: "simple-btn simple-btn-danger" %>
     </div>

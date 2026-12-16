@@ -116,21 +116,10 @@
 
     <div class="divider my-6"></div>
 
-    <div class="text-center">
-      <h3 class="mb-2 font-semibold">
-        <%= delete_title %>
-      </h3>
-      <p class="mb-3 text-xs text-color/70">
-        <%= delete_alert %>
-      </p>
-      <%= button_to delete_btn,
-                    registration_path(resource_name),
-                    data: {
-                      turbo_confirm: t("devise.registrations.edit.delete_confirm")
-                    },
-                    method: :delete,
-                    class: "simple-btn simple-btn-danger" %>
+    <div class="flex justify-center">
+      <%= render "shared/delete_modal",
+          path: registration_path(resource_name),
+          btn_name: delete_btn %>
     </div>
   </div>
-
 <% end %>
