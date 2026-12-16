@@ -25,17 +25,18 @@ ja:
     show:
       title: やりたいこと詳細
       edit_btn: 編集
+      delete_btn: 削除
     new:
       title: やりたいこと登録
     edit:
       title: やりたいこと編集
+    non_due_date: 未設定
+  shared:
     delete_modal:
-      btn: 削除
-      confirm: やりたいことを削除しますか？
-      alert: ※ 削除した内容は元に戻せません。
+      confirm: 本当に削除しますか？
+      alert: ※ 削除すると復元することはできません。
       cancel: キャンセル
       completed_delete_btn: 削除する
-    non_due_date: 未設定
   header:
     app_title: わんわんとリスト
     new_user: ユーザー登録

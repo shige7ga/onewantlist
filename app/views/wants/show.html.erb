@@ -1,5 +1,6 @@
 <% page_title = t(".title") %>
 <% edit_btn = t(".edit_btn") %>
+<% delete_btn = t(".delete_btn") %>
 
 <%= render layout: "shared/layouts/centered_card",
            locals: {
@@ -62,7 +63,9 @@
                   class: "simple-btn" %>
 
       <%# 削除ボタン %>
-      <%= render "delete_modal", want: @want %>
+      <%= render "shared/delete_modal",
+          path: want_path(@want),
+          btn_name: delete_btn %>
     </div>
 
   </div>
