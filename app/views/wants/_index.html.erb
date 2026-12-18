@@ -29,5 +29,5 @@
     </div>
   <% end %>
 
-  <%= paginate wants %>
+  <%= paginate @wants, window: 1, left: 1, right: 1 %>
 </div>
