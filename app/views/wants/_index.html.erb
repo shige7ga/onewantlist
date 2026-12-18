@@ -29,5 +29,12 @@
     </div>
   <% end %>
 
-  <%= paginate @wants, window: 1, left: 1, right: 1 %>
+  <% if user_signed_in? && wants.total_pages > 1 %>
+    <% edge_page = wants.first_page? || wants.last_page? %>
+
+    <%= paginate wants,
+        window: edge_page ? 2 : 1,
+        left: 1,
+        right: 1 %>
+  <% end %>
 </div>
