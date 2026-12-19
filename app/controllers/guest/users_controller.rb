@@ -10,14 +10,14 @@ class Guest::UsersController < ApplicationController
     @search_errors = search_errors(@search_params)
 
     if @search_errors.any?
-      @q = @user.wants.ransack({})
-      @wants = @user.wants.none
+      @q = @current_guest.wants.ransack({})
+      @wants = @current_guest.wants.none
     else
-      @q = @user.wants.ransack(@search_params)
+      @q = @current_guest.wants.ransack(@search_params)
       @wants = @q.result.order(created_at: :desc)
     end
 
-    @wants_count = @wants.total_count
+    @wants_count = @wants.count
 
     @total_wants_count = @current_guest.wants.count
     @completed_wants_count = @current_guest.wants.completed.count
