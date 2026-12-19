@@ -1,0 +1,84 @@
+<%= search_form_for q,
+    url: owner_home_path,
+    method: :get,
+    html: { id: form_id } do |f| %>
+
+  <div class="space-y-4">
+
+    <%# ステータス %>
+    <div>
+      <label for="<%= "#{form_id}-status" %>"
+             class="form-label">
+        ステータス
+      </label>
+
+      <%= f.select :status_eq,
+          [
+            ["すべて", ""],
+            ["未実施", Want.statuses[:not_started]],
+            ["実施中", Want.statuses[:in_progress]],
+            ["達成", Want.statuses[:completed]]
+          ],
+          {},
+          {
+            id: "#{form_id}-status",
+            class: "form-field h-10 px-3"
+          } %>
+    </div>
+
+    <%# 期限 %>
+    <div class="space-y-3">
+      <p class="form-label">期限</p>
+
+      <%# 開始日 %>
+      <div class="flex items-center gap-2">
+        <%= f.label :due_date_gteq, "開始日",
+            for: "#{form_id}-from",
+            class: "w-14 shrink-0 text-sm" %>
+
+        <%= f.date_field :due_date_gteq,
+            id: "#{form_id}-from",
+            class: "form-field min-w-0 flex-1 px-3 py-2" %>
+      </div>
+
+      <%# 終了日 %>
+      <div class="flex items-center gap-2">
+        <%= f.label :due_date_lteq, "終了日",
+            for: "#{form_id}-to",
+            class: "w-14 shrink-0 text-sm" %>
+
+        <%= f.date_field :due_date_lteq,
+            id: "#{form_id}-to",
+            class: "form-field min-w-0 flex-1 px-3 py-2" %>
+      </div>
+    </div>
+
+    <%# バリデーションエラー %>
+    <% if search_errors.present? %>
+      <div role="alert" class="text-sm text-red-600">
+        <% search_errors.each do |error| %>
+          <p><%= error %></p>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%# ボタン %>
+    <div class="space-y-2">
+
+      <%= f.submit "絞り込む",
+          class: "form-btn cursor-pointer" %>
+
+      <%= link_to "クリア",
+          owner_home_path,
+          class: "simple-btn w-full" %>
+
+    </div>
+
+    <%# 検索結果件数 %>
+    <div class="border-t border-app-accent/20 pt-3
+                text-center text-sm text-color">
+      検索結果：<%= wants_count %>件
+    </div>
+
+  </div>
+<% end %>
