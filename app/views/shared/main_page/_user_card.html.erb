@@ -145,8 +145,8 @@
       <% [
         ["ログイン数", user_status.login_count || 0, "日"],
         ["アクション数", user_status.action_count || 0, "日"],
-        ["登録数", wants.size, "件"],
-        ["達成数", wants.count(&:completed?), "件"]
+        ["登録数", total_wants_count, "件"],
+        ["達成数", completed_wants_count, "件"]
       ].each do |label, value, unit| %>
 
         <div class="min-w-0">
