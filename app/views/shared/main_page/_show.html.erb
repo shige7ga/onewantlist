@@ -103,11 +103,43 @@
           </div>
         </div>
 
-        <%# やりたいことの登録状況で表示を切り替え %>
-        <% if wants.empty? %>
-          <%= render "wants/empty_state", user_status: user_status %>
+        <% if @search_errors.present? %>
+          <div class="w-full rounded-2xl
+              border border-dashed border-current
+              bg-transparent px-4 py-5 text-color
+              sm:px-6 sm:py-6">
+            <p class="text-center text-sm text-color">
+              検索条件を確認してください。
+            </p>
+          </div>
+
+        <% elsif @total_wants_count.zero? &&
+                !@search_params.values.any?(&:present?) %>
+
+          <%= render "wants/empty_state",
+              user_status: user_status %>
+
+        <% elsif wants.empty? %>
+
+          <div class="w-full rounded-2xl
+              border border-dashed border-current
+              bg-transparent px-4 py-5 text-color
+              sm:px-6 sm:py-6">
+            <div class="text-center">
+              <p class="font-semibold">
+                検索結果はありません
+              </p>
+
+              <p class="mt-2 text-sm text-sub-text">
+                検索条件を変更してください。
+              </p>
+            </div>
+          </div>
+
         <% else %>
+
           <%= render "wants/index", wants: wants %>
+
         <% end %>
 
       </main>
