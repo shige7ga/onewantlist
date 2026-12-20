@@ -12,4 +12,12 @@ class Want < ApplicationRecord
     in_progress: 1,
     completed: 2
   }, validate: true
+
+  def self.ransackable_attributes(auth_object = nil)
+    %w[status due_date]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    []
+  end
 end
