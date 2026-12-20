@@ -33,7 +33,7 @@
     <% edge_page = wants.first_page? || wants.last_page? %>
 
     <%= paginate wants,
-        params: { q: search_params },
+        params: { q: @search_params },
         window: edge_page ? 2 : 1,
         left: 1,
         right: 1 %>
