@@ -41,7 +41,7 @@
         </p>
 
         <p>
-          <%= @want.due_date.present? ? @want.due_date.strftime("%Y/%m/%d") : t("wants.non_due_date") %>
+          <%= render "wants/due_date_field", want: @want %>
         </p>
       </div>
 

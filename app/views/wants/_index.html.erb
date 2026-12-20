@@ -13,10 +13,13 @@
         <div class="flex flex-wrap items-center gap-2 text-sm">
           <%= render "wants/status_select", want: want %>
 
-          <span>
-            <%= Want.human_attribute_name(:due_date) %>：
-            <%= want.due_date.present? ? want.due_date.strftime("%Y/%m/%d") : t("wants.non_due_date") %>
-          </span>
+          <div class="flex items-center gap-1 ml-2">
+            <span class="whitespace-nowrap">
+              <%= Want.human_attribute_name(:due_date) %>：
+            </span>
+
+            <%= render "wants/due_date_field", want: want %>
+          </div>
 
           <%= link_to "詳細", want_path(want), class: "simple-btn ml-auto" %>
         </div>
