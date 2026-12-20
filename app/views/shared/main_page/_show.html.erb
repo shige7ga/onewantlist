@@ -55,13 +55,21 @@
         <div class="mt-6 hidden lg:block">
           <div class="app-card">
             <div class="card-body gap-3 p-4">
-              <h3 class="font-semibold">絞り込み検索</h3>
+              <div class="flex items-center gap-2">
+                <h3 class="font-semibold">絞り込み検索</h3>
+
+                <% if @show_search_result_count %>
+                  <span class="text-sm text-sub-text">
+                    検索結果：<%= @wants_count %>件
+                  </span>
+                <% end %>
+              </div>
 
               <%= render "shared/main_page/want_search",
                   q: @q,
                   form_id: "desktop-want-search",
-                  search_errors: @search_errors,
-                  wants_count: @wants_count %>
+                  search_errors: @search_errors %>
+
             </div>
           </div>
         </div>
@@ -85,9 +93,18 @@
 
           <%# タイトル行の直下に配置 %>
           <div class="mt-2 lg:hidden">
-            <details <%= "open" if @search_errors.present? %>>
-              <summary class="cursor-pointer list-none py-1 text-sm font-normal text-color">
-                ⚲ 絞り込み検索
+            <details class="group" <%= "open" if @search_errors.present? %>>
+
+              <summary class="flex cursor-pointer list-none items-center gap-2 rounded-lg border border-app-accent/30 bg-app-accent/10 px-3 py-2 text-sm text-color">
+                <span class="group-open:hidden">▶</span>
+                <span class="hidden group-open:inline">▼</span>
+                <span class="font-semibold">絞り込み検索</span>
+                <% if @show_search_result_count %>
+                  <span class="text-xs text-sub-text">
+                    検索結果：<%= @wants_count %>件
+                  </span>
+                <% end %>
+                <span class="ml-auto hidden group-open:inline text-xs">閉じる</span>
               </summary>
 
               <div class="app-card mt-2">
@@ -95,8 +112,7 @@
                   <%= render "shared/main_page/want_search",
                       q: @q,
                       form_id: "mobile-want-search",
-                      search_errors: @search_errors,
-                      wants_count: @wants_count %>
+                      search_errors: @search_errors %>
                 </div>
               </div>
             </details>
@@ -105,16 +121,22 @@
 
         <% if @search_errors.present? %>
           <div class="want-empty-frame">
-            <p class="text-center text-sm text-color">
-              検索条件を確認してください。
-            </p>
+            <div class="text-center">
+              <p class="font-semibold">
+                検索条件にエラーがあります
+              </p>
+
+              <p class="mt-2 text-sm text-sub-text">
+                検索は実行されていません。
+                入力内容を確認してください。
+              </p>
+            </div>
           </div>
 
         <% elsif @total_wants_count.zero? &&
                 !@search_params.values.any?(&:present?) %>
 
-          <%= render "wants/empty_state",
-              user_status: user_status %>
+          <%= render "wants/empty_state", user_status: user_status %>
 
         <% elsif wants.empty? %>
 

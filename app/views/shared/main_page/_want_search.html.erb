@@ -19,7 +19,7 @@
             ["実施中", Want.statuses[:in_progress]],
             ["達成", Want.statuses[:completed]]
           ],
-          {},
+          {selected: @search_params["status_eq"]},
           {
             id: "#{form_id}-status",
             class: "form-field h-10 px-3"
@@ -37,6 +37,7 @@
             class: "w-14 shrink-0 text-sm" %>
 
         <%= f.date_field :due_date_gteq,
+            value: @search_params["due_date_gteq"],
             id: "#{form_id}-from",
             class: "form-field min-w-0 flex-1 px-3 py-2" %>
       </div>
@@ -48,6 +49,7 @@
             class: "w-14 shrink-0 text-sm" %>
 
         <%= f.date_field :due_date_lteq,
+            value: @search_params["due_date_lteq"],
             id: "#{form_id}-to",
             class: "form-field min-w-0 flex-1 px-3 py-2" %>
       </div>
@@ -73,12 +75,5 @@
           class: "simple-btn w-full" %>
 
     </div>
-
-    <%# 検索結果件数 %>
-    <div class="border-t border-app-accent/20 pt-3
-                text-center text-sm text-color">
-      検索結果：<%= wants_count %>件
-    </div>
-
   </div>
 <% end %>

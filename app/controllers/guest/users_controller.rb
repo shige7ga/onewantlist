@@ -17,6 +17,7 @@ class Guest::UsersController < ApplicationController
       @wants = @q.result.order(created_at: :desc)
     end
 
+    @show_search_result_count = @search_errors.empty? && @search_params.values.any?(&:present?)
     @wants_count = @wants.count
 
     @total_wants_count = @current_guest.wants.count

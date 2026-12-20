@@ -19,6 +19,7 @@ class UsersController < ApplicationController
     end
 
     @wants = @wants.page(params[:page]).per(10)
+    @show_search_result_count = @search_errors.empty? && @search_params.values.any?(&:present?)
     @wants_count = @wants.total_count
 
     @total_wants_count = @user.wants.count
