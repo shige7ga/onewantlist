@@ -249,18 +249,14 @@ RSpec.describe "Wants", type: :request do
       end
 
       context "過去の期限日の場合" do
-        it "更新せず、期限日のエラーを表示する" do
+        it "過去の日付でも更新できる" do
           patch want_path(want), params: {
-            want: { due_date: Date.yesterday.to_s }
+            want: { due_date: "2020-01-01" }
           }
 
-          expect(response).to have_http_status(:unprocessable_entity)
-          expect(want.reload.due_date).to be_nil
-
-          document = response.parsed_body
-
-          expect(document.at_css("#want_due_date_errors").text)
-            .to include("本日以降の日付を指定してください")
+          expect(response).to redirect_to(want_path(want))
+          expect(want.reload.due_date.to_date)
+            .to eq(Date.new(2020, 1, 1))
         end
       end
     end
@@ -371,6 +367,134 @@ RSpec.describe "Wants", type: :request do
         selected_option = select.at_css("option[selected]")
 
         expect(selected_option["value"]).to eq("not_started")
+      end
+    end
+  end
+
+  describe "PATCH /wants/:id/update_due_date" do
+    let!(:want) do
+      create(
+        :want,
+        owner: user,
+        due_date: Time.zone.local(2026, 12, 20)
+      )
+    end
+
+    before do
+      sign_in user
+    end
+
+    context "正常な期限日の場合" do
+      it "期限日を更新し、Turbo Streamを返す" do
+        patch update_due_date_want_path(want),
+              params: { want: { due_date: "2026-12-25" } },
+              as: :turbo_stream
+
+        expect(response).to have_http_status(:ok)
+        expect(response.media_type)
+          .to eq("text/vnd.turbo-stream.html")
+
+        expect(want.reload.due_date.to_date)
+          .to eq(Date.new(2026, 12, 25))
+
+        document = Nokogiri::HTML.fragment(response.body)
+
+        expect(
+          document.at_css(
+            "turbo-stream[action='replace'][target='due_date_want_#{want.id}']"
+          )
+        ).to be_present
+
+        expect(
+          document.at_css(
+            "turbo-stream[action='update'][target='flash']"
+          )
+        ).to be_present
+
+        expect(response.body).to include("期限を更新しました")
+      end
+
+      it "空文字を送信すると期限日を削除できる" do
+        patch update_due_date_want_path(want),
+              params: { want: { due_date: "" } },
+              as: :turbo_stream
+
+        expect(response).to have_http_status(:ok)
+        expect(want.reload.due_date).to be_nil
+      end
+
+      it "過去の日付にも変更できる" do
+        patch update_due_date_want_path(want),
+              params: { want: { due_date: "2020-01-01" } },
+              as: :turbo_stream
+
+        expect(response).to have_http_status(:ok)
+        expect(want.reload.due_date.to_date)
+          .to eq(Date.new(2020, 1, 1))
+      end
+    end
+
+    context "不正な期限日の場合" do
+      it "更新せず、元の期限日を返す" do
+        patch update_due_date_want_path(want),
+              params: { want: { due_date: "2026-02-30" } },
+              as: :turbo_stream
+
+        expect(response)
+          .to have_http_status(:unprocessable_entity)
+
+        expect(want.reload.due_date.to_date)
+          .to eq(Date.new(2026, 12, 20))
+
+        document = Nokogiri::HTML.fragment(response.body)
+
+        field = document.at_css(
+          "turbo-stream[action='replace'][target='due_date_want_#{want.id}']"
+        )
+
+        expect(field).to be_present
+        expect(field.to_html).to include('value="2026-12-20"')
+
+        expect(response.body)
+          .to include("期限を更新できませんでした")
+      end
+
+      it "期限日以外のパラメータでは更新しない" do
+        patch update_due_date_want_path(want),
+              params: { want: { content: "書き換え" } },
+              as: :turbo_stream
+
+        expect(response)
+          .to have_http_status(:unprocessable_entity)
+
+        expect(want.reload.content).to eq("富士山を登る")
+        expect(want.due_date.to_date)
+          .to eq(Date.new(2026, 12, 20))
+      end
+    end
+
+    context "他ユーザーのWantの場合" do
+      let(:other_user) do
+        create(:user, email: "other_due_date@example.com")
+      end
+
+      let!(:other_want) do
+        create(
+          :want,
+          owner: other_user,
+          due_date: Time.zone.local(2026, 12, 20)
+        )
+      end
+
+      it "期限日を変更できない" do
+        patch update_due_date_want_path(other_want),
+              params: { want: { due_date: "2026-12-25" } },
+              as: :turbo_stream
+
+        expect(response).to redirect_to(mypage_path)
+
+        expect(other_want.reload.due_date.to_date)
+          .to eq(Date.new(2026, 12, 20))
       end
     end
   end

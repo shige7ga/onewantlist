@@ -6,6 +6,7 @@ Rails.application.routes.draw do
 
   resources :wants, except: [ :index ] do
     patch :update_status, on: :member
+    patch :update_due_date, on: :member
   end
 
   resource :random_want, only: %i[ show edit ] do

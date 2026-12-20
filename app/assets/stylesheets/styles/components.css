@@ -75,6 +75,15 @@
            leading-none cursor-pointer;
   }
 
+  /* 期限変更用の日付入力欄 */
+  .want-due-date-input {
+    @apply h-6 min-h-0 w-36
+          rounded-full border border-app-accent
+          bg-white px-2
+          text-sm font-medium text-color
+          cursor-pointer;
+  }
+
   /* プルダウンの選択肢 */
   .want-status-select option {
     @apply bg-white text-color;

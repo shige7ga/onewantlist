@@ -1,7 +1,7 @@
 class WantsController < ApplicationController
   before_action :check_guest_registration_limit, only: :new
   before_action :redirect_if_want_registration_unavailable, only: :new
-  before_action :set_want, only: %i[ show edit update destroy update_status ]
+  before_action :set_want, only: %i[ show edit update destroy update_status update_due_date ]
 
   def show
   end
@@ -72,21 +72,35 @@ class WantsController < ApplicationController
   end
 
   def update_status
-    updated = @want.update(want_status_params)
+    permitted = params.require(:want).permit(:status)
+    updated = permitted.key?(:status) && @want.update(permitted)
     @want.reload unless updated
 
-    # 更新成功後に最新の完了数を取得
+    # 更新成功後の最新完了数を取得
     @completed_wants_count = current_owner.wants.completed.count if updated
 
-    flash_message = updated ? "ステータスを更新しました" : "ステータスを更新できませんでした"
-    flash_type = updated ? :notice : :alert
+    flash.now[updated ? :notice : :alert] =
+      updated ? "ステータスを更新しました" : "ステータスを更新できませんでした"
 
     respond_to do |format|
       format.turbo_stream do
-        flash.now[flash_type] = flash_message
-        unless updated
-          render :update_status, status: :unprocessable_entity
-        end
+        render :update_status, status: updated ? :ok : :unprocessable_entity
+      end
+    end
+  end
+
+  def update_due_date
+    permitted = params.require(:want).permit(:due_date)
+    updated = permitted.key?(:due_date) && @want.update(permitted)
+    @want.reload unless updated
+
+    flash.now[updated ? :notice : :alert] =
+      updated ? "期限を更新しました" : "期限を更新できませんでした"
+
+    respond_to do |format|
+      format.turbo_stream do
+        render :update_due_date,
+              status: updated ? :ok : :unprocessable_entity
       end
     end
   end
@@ -118,10 +132,6 @@ class WantsController < ApplicationController
 
   def want_params
     params.require(:want).permit(:content, :status, :due_date)
-  end
-
-  def want_status_params
-    params.require(:want).permit(:status)
   end
 
   def set_want

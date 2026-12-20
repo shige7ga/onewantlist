@@ -1,0 +1,16 @@
+<div id="<%= dom_id(want, :due_date) %>"
+     class="inline-flex items-center gap-2">
+
+  <%= form_with url: update_due_date_want_path(want),
+                method: :patch,
+                scope: :want,
+                html: { class: "inline-flex items-center" } do |f| %>
+
+    <%= f.date_field :due_date,
+          value: want.due_date&.to_date&.iso8601,
+          class: "want-due-date-input",
+          "aria-label": "期限日",
+          onchange: "this.form.requestSubmit()" %>
+
+  <% end %>
+</div>
