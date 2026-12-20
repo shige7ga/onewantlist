@@ -55,8 +55,7 @@
         <%= f.date_field :due_date,
                     "aria-invalid": invalids[:due_date],
                     "aria-describedby": (f.field_id(:due_date, :errors) if invalids[:due_date]),
-                    class: "input form-field",
-                    min: Date.current  %>
+                    class: "input form-field" %>
         <%= render "shared/field_errors", form: f, attribute: :due_date %>
       </div>
 
