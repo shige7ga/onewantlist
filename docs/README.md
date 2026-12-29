@@ -6,7 +6,6 @@
 
 - [開発背景・サービスコンセプト](product/concept.md)
 - [競合調査](product/market-research.md)
-- [企画時の仕様・検討事項](product/initial-plan.md)
 - [今後の展望](product/roadmap.md)
 
 ## 機能・仕様
