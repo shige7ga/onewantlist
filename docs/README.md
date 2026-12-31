@@ -5,17 +5,17 @@
 ## サービス・企画
 
 - [開発背景・サービスコンセプト](product/concept.md)
-- [競合調査](product/market-research.md)
+- [競合調査・差別化](product/market-research.md)
 - [今後の展望](product/roadmap.md)
 
 ## 機能・仕様
 
-- [実装済み機能一覧](features/README.md)
+- [機能一覧・詳細仕様](features/README.md)
 
 ## システム設計
 
-- [システム設計資料](design/README.md)
+- [システム設計](design/README.md)
 
 ## 技術選定・設計判断
 
-- [技術選定の理由](decisions/technology-selection.md)
+- [使用技術・技術選定](decisions/technology-selection.md)
